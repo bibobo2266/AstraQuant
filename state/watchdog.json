@@ -1,6 +1,6 @@
 {
  "branches": {
-  "main": "99de6cc1931ac074b7e46df2111db036a4d42628",
+  "main": "ac9e21c072fca646069fcf0b43095ae83e9396c5",
   "sol4/aq-exp-data-001-r2": "2bc6925cf7313cc56045bf01507f4f0034bd4c63",
   "sol-ab-v2-b-20261004": "f56ec5a145d5edab8192229e1fa4ccdb42fc2cc6",
   "solb/baseline-60d-exit-state": "584bf75f5de556f86dcc665def33d65af0843b14",
@@ -39,7 +39,7 @@
    "title": "AQ-EXP-GEOM-002: producer 的獨立 OHLC 幾何閘門（規格＋測試＋patch，不套用）[no-effects]"
   }
  },
- "last_comment": 7470522849,
+ "last_comment": 7484412200,
  "flags": [],
- "checked_at": "2026-12-07T14:02:08Z"
+ "checked_at": "2026-12-08T03:43:47Z"
 }
