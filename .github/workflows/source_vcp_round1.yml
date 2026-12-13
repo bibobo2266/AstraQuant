@@ -103,6 +103,7 @@ jobs:
       - name: Upload VCP round1 artifacts
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 7
           name: vcp-round1-three-segment-v1
           path: |
             AstraQuant/out/vcp_sweep_round1*.csv

@@ -106,6 +106,7 @@ jobs:
       - name: Upload amplitude3 diagnostic
         uses: actions/upload-artifact@v4
         with:
+          retention-days: 7
           name: vcp-round1-amp3-diagnostic
           path: AstraQuant/out/vcp_round1_amp3_diagnostic.csv
 
