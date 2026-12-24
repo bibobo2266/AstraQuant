@@ -133,7 +133,8 @@ def main() -> int:
 
     results = []
     for t in TICKERS:
-        bars, err = fetch(t)
+        # 2026-06 起 Stooq 下架自助 apikey 並加 JS 防爬，沒 apikey 就不碰 Stooq（避免逾時拖垮整支）
+        bars, err = fetch(t) if APIKEY else (None, "未設 STOOQ_APIKEY，略過")
         src = "Stooq"
         if bars is None:
             bars, err2 = fetch_yahoo(t)
