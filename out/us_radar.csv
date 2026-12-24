@@ -1,8 +1,8 @@
 ticker,asof_date,close,prev_close,chg,chg_pct,volume,chain_check
-SMH,,,,,,,"取數失敗：回傳不是行情（前 80 字：'<!DOCTYPE html><html><head><meta charset=""utf-8""><meta name=""robots"" content=""no'）"
-CIBR,,,,,,,"取數失敗：回傳不是行情（前 80 字：'<!DOCTYPE html><html><head><meta charset=""utf-8""><meta name=""robots"" content=""no'）"
-QTUM,,,,,,,"取數失敗：回傳不是行情（前 80 字：'<!DOCTYPE html><html><head><meta charset=""utf-8""><meta name=""robots"" content=""no'）"
-GRID,,,,,,,"取數失敗：回傳不是行情（前 80 字：'<!DOCTYPE html><html><head><meta charset=""utf-8""><meta name=""robots"" content=""no'）"
-SHLD,,,,,,,"取數失敗：回傳不是行情（前 80 字：'<!DOCTYPE html><html><head><meta charset=""utf-8""><meta name=""robots"" content=""no'）"
-XLE,,,,,,,"取數失敗：回傳不是行情（前 80 字：'<!DOCTYPE html><html><head><meta charset=""utf-8""><meta name=""robots"" content=""no'）"
-XRT,,,,,,,"取數失敗：回傳不是行情（前 80 字：'<!DOCTYPE html><html><head><meta charset=""utf-8""><meta name=""robots"" content=""no'）"
+SMH,2026-12-23,451.68,465.93,-14.25,-3.06,6716989,無前次紀錄（首次）｜Yahoo備援
+CIBR,2026-12-23,118.21,118.00,+0.21,+0.18,2349465,無前次紀錄（首次）｜Yahoo備援
+QTUM,2026-12-23,127.92,132.90,-4.98,-3.75,248181,無前次紀錄（首次）｜Yahoo備援
+GRID,2026-12-23,160.48,160.06,+0.42,+0.26,406156,無前次紀錄（首次）｜Yahoo備援
+SHLD,2026-12-23,65.98,65.33,+0.65,+0.99,1561013,無前次紀錄（首次）｜Yahoo備援
+XLE,2026-12-23,61.54,60.55,+0.99,+1.64,21493177,無前次紀錄（首次）｜Yahoo備援
+XRT,2026-12-23,84.82,84.48,+0.34,+0.40,4634568,無前次紀錄（首次）｜Yahoo備援

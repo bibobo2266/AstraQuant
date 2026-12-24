@@ -1,29 +1,29 @@
 ## 美股雷達七檔
 
-資料日 2026-12-23（美股前一交易日，來源：Stooq）
+資料日 2026-12-23（美股前一交易日，來源：Stooq；拿不到的標「Yahoo備援」）
 
-取得 0／7 檔
+取得 7／7 檔
 
 **成長端**
 
 | 代號 | 收盤 | 漲跌 | 漲跌幅 | 成交量 | 對鏈 |
 |---|---|---|---|---|---|
-| SMH | 未取得 | 未取得 | 未取得 | 未取得 | 取數失敗：回傳不是行情（前 80 字：'<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="no'） |
-| CIBR | 未取得 | 未取得 | 未取得 | 未取得 | 取數失敗：回傳不是行情（前 80 字：'<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="no'） |
-| QTUM | 未取得 | 未取得 | 未取得 | 未取得 | 取數失敗：回傳不是行情（前 80 字：'<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="no'） |
+| SMH | 451.68 | -14.25 | -3.06% | 6,716,989 | 無前次紀錄（首次）｜Yahoo備援 |
+| CIBR | 118.21 | +0.21 | +0.18% | 2,349,465 | 無前次紀錄（首次）｜Yahoo備援 |
+| QTUM | 127.92 | -4.98 | -3.75% | 248,181 | 無前次紀錄（首次）｜Yahoo備援 |
 
 **實體端**
 
 | 代號 | 收盤 | 漲跌 | 漲跌幅 | 成交量 | 對鏈 |
 |---|---|---|---|---|---|
-| GRID | 未取得 | 未取得 | 未取得 | 未取得 | 取數失敗：回傳不是行情（前 80 字：'<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="no'） |
-| SHLD | 未取得 | 未取得 | 未取得 | 未取得 | 取數失敗：回傳不是行情（前 80 字：'<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="no'） |
+| GRID | 160.48 | +0.42 | +0.26% | 406,156 | 無前次紀錄（首次）｜Yahoo備援 |
+| SHLD | 65.98 | +0.65 | +0.99% | 1,561,013 | 無前次紀錄（首次）｜Yahoo備援 |
 
 **總經端**
 
 | 代號 | 收盤 | 漲跌 | 漲跌幅 | 成交量 | 對鏈 |
 |---|---|---|---|---|---|
-| XLE | 未取得 | 未取得 | 未取得 | 未取得 | 取數失敗：回傳不是行情（前 80 字：'<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="no'） |
-| XRT | 未取得 | 未取得 | 未取得 | 未取得 | 取數失敗：回傳不是行情（前 80 字：'<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="robots" content="no'） |
+| XLE | 61.54 | +0.99 | +1.64% | 21,493,177 | 無前次紀錄（首次）｜Yahoo備援 |
+| XRT | 84.82 | +0.34 | +0.40% | 4,634,568 | 無前次紀錄（首次）｜Yahoo備援 |
 
 > 對鏈：這次的前一日收盤必須等於上一次執行記下的收盤；對不上就照列兩個數字，不挑一個。
