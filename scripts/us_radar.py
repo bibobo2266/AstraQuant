@@ -18,6 +18,7 @@
 import csv
 import datetime as dt
 import io
+import json
 import os
 import pathlib
 import sys
@@ -87,6 +88,35 @@ def fetch(ticker: str):
     return None, last_err
 
 
+YAHOO = "https://query1.finance.yahoo.com/v8/finance/chart/{}?range=10d&interval=1d"
+
+
+def fetch_yahoo(ticker: str):
+    """備援：Stooq 拿不到才用（Owner 不信任 Yahoo，只當備援）。只取已收盤的日 bar。"""
+    try:
+        req = urllib.request.Request(YAHOO.format(ticker), headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            j = json.loads(r.read().decode("utf-8"))
+        res = j["chart"]["result"][0]
+        ny = zoneinfo.ZoneInfo("America/New_York")
+        q = res["indicators"]["quote"][0]
+        bars = []
+        for ts, c, v in zip(res["timestamp"], q["close"], q["volume"]):
+            if c is None:
+                continue
+            bars.append((dt.datetime.fromtimestamp(ts, ny).date().isoformat(), round(float(c), 2),
+                         int(v) if v is not None else None))
+        # 美東當天還沒收盤的那根不要
+        now_ny = dt.datetime.now(ny)
+        if bars and bars[-1][0] == now_ny.date().isoformat() and now_ny.hour < 17:
+            bars = bars[:-1]
+        if len(bars) < 2:
+            return None, "Yahoo 回傳不足兩根日 bar"
+        return bars[-2:], ""
+    except Exception as e:
+        return None, f"Yahoo {type(e).__name__}: {e}"
+
+
 def load_history():
     if not HIST.exists():
         return []
@@ -104,6 +134,11 @@ def main() -> int:
     results = []
     for t in TICKERS:
         bars, err = fetch(t)
+        src = "Stooq"
+        if bars is None:
+            bars, err2 = fetch_yahoo(t)
+            src = "Yahoo備援"
+            err = f"Stooq：{err}；{err2}" if bars is None else err
         r = {k: "" for k in FIELDS}
         r["ticker"] = t
         if bars is None:
@@ -114,7 +149,7 @@ def main() -> int:
         r["asof_date"] = date
         if date != expect:
             # 不拿舊值頂替：數字全部留空
-            r["chain_check"] = f"資料源未更新（Stooq 最新 {date}，預期 {expect}）"
+            r["chain_check"] = f"資料源未更新（{src} 最新 {date}，預期 {expect}）"
             results.append(r)
             continue
         r.update(close=f"{close:.2f}", prev_close=f"{pclose:.2f}",
@@ -123,13 +158,15 @@ def main() -> int:
         # 對鏈：找歷史裡同一資料日（pdate）最後一次記錄的 close
         prev_rec = [h for h in hist if h["ticker"] == t and h["asof_date"] == pdate and h["close"]]
         if not prev_rec:
-            r["chain_check"] = "無前次紀錄（首次）"
+            r["chain_check"] = f"無前次紀錄（首次）"
         else:
             rec = float(prev_rec[-1]["close"])
             if abs(rec - pclose) <= TOL:
                 r["chain_check"] = "對鏈通過"
             else:
                 r["chain_check"] = f"對鏈失敗（上次記 {rec:.2f}，這次前收 {pclose:.2f}）"
+        if src != "Stooq" and r["close"]:
+            r["chain_check"] += "｜Yahoo備援"
         results.append(r)
 
     with (OUT / "us_radar.csv").open("w", encoding="utf-8", newline="") as f:
@@ -151,7 +188,7 @@ def main() -> int:
 
     ok = sum(1 for r in results if r["close"])
     lines = ["## 美股雷達七檔", "",
-             f"資料日 {expect}（美股前一交易日，來源：Stooq）", "",
+             f"資料日 {expect}（美股前一交易日，來源：Stooq；拿不到的標「Yahoo備援」）", "",
              f"取得 {ok}／7 檔", ""]
     by = {r["ticker"]: r for r in results}
     for name, ts in GROUPS:
