@@ -48,12 +48,12 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Wait for today's source (max 20 min)
+      - name: Wait for today's source (max 12 min)
         # 2026-11-25 事故：上游 07:42 才寫入當日檔，本支先跑、讀到前一天的檔，
         # 公開檔寫成「未取得」，盤前報告因此開天窗。改成等到上游當日檔出現。
         run: |
           today=$(TZ=Asia/Taipei date +%Y-%m-%d)
-          for i in $(seq 1 20); do
+          for i in $(seq 1 12); do
             if grep -q "資料日 $today" source/out/night_session.md 2>/dev/null; then
               echo "來源檔已是今日（$today）"; exit 0
             fi
@@ -61,7 +61,7 @@ jobs:
             sleep 60
             git -C source pull -q --ff-only || true
           done
-          echo "等了 20 分鐘來源檔仍非今日，照實轉出未取得"
+          echo "等了 12 分鐘來源檔仍非今日，照實轉出未取得"
 
       - name: Filter
         if: always()
