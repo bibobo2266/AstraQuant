@@ -14,6 +14,7 @@
 """
 
 import datetime
+import json
 import pathlib
 import re
 import sys
@@ -21,6 +22,43 @@ import zoneinfo
 
 SRC = pathlib.Path("source/out/night_session.md")
 DST = pathlib.Path("out/night_session.md")
+STATUS = pathlib.Path("out/night_session_status.json")
+
+# stage 給下游分辨三件事（12/24 事故：三種情況在下游看起來都只是「資料日不是今天」）：
+#   ok               轉出成功，資料日＝今天
+#   source_no_data   上游有跑，但它自己說夜盤資料未取得（來源真的沒資料／抓取失敗）
+#   upstream_stale   上游沒跑或沒成功寫入（來源檔資料日不是今天）
+#   mirror_error     本支轉出時出錯
+# 「轉出沒跑」不會寫檔，下游看 last_attempt_utc 不是今天早上就知道。
+
+
+def _now_utc() -> str:
+    return datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def write_status(stage: str, ok: bool, asof, error: str = "") -> None:
+    prev = {}
+    if STATUS.exists():
+        try:
+            prev = json.loads(STATUS.read_text(encoding="utf-8"))
+        except Exception:
+            prev = {}
+    now = _now_utc()
+    STATUS.write_text(json.dumps({
+        "last_attempt_utc": now,
+        "last_success_utc": now if ok else prev.get("last_success_utc"),
+        "asof_date": asof,
+        "stage": stage,
+        "ok": ok,
+        "error": error,
+    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def write_unavailable(reason: str) -> None:
+    DST.write_text(
+        "## 台指夜盤\n\n**夜盤資料未取得。**\n\n"
+        f"原因：{reason}\n\n"
+        "> 本節無資料時不提供任何點位或方向。\n", encoding="utf-8")
 
 # 這些一出現就代表進入研究常數區，之後的內容一律不要（旗標除外）。
 STOP_MARKERS = ("**開盤參考**", "關於盤中延續性")
@@ -29,12 +67,14 @@ DROP_PREFIXES = ("歷史上落在",)
 
 
 def main() -> int:
+    DST.parent.mkdir(parents=True, exist_ok=True)
     if not SRC.exists():
+        write_unavailable("讀不到上游檔案（轉出步驟錯誤）。")
+        write_status("mirror_error", False, None, f"找不到 {SRC}")
         print(f"找不到 {SRC}", file=sys.stderr)
-        return 1
+        return 0
 
     text = SRC.read_text(encoding="utf-8")
-    DST.parent.mkdir(parents=True, exist_ok=True)
 
     # 未取得：原封不動轉出，但不轉內部除錯步驟（那是給 owner 看的）。
     if "夜盤資料未取得" in text:
@@ -42,6 +82,9 @@ def main() -> int:
                 and not ln.startswith("> 2.") and not ln.startswith("> 3.")
                 and not ln.startswith("> 檢查順序")]
         DST.write_text("\n".join(head).rstrip() + "\n", encoding="utf-8")
+        m0 = re.search(r"資料日 (\d{4}-\d{2}-\d{2})", text)
+        write_status("source_no_data", False, m0.group(1) if m0 else None,
+                     "上游有跑，但上游判定夜盤資料未取得")
         print("轉出：未取得")
         return 0
 
@@ -51,10 +94,9 @@ def main() -> int:
     today = datetime.datetime.now(zoneinfo.ZoneInfo("Asia/Taipei")).date()
     if not m or datetime.date.fromisoformat(m.group(1)) != today:
         got = m.group(1) if m else "無法辨識"
-        DST.write_text(
-            "## 台指夜盤\n\n**夜盤資料未取得。**\n\n"
-            f"原因：來源檔資料日為 {got}，不等於今天（{today}）。\n\n"
-            "> 本節無資料時不提供任何點位或方向。\n", encoding="utf-8")
+        write_unavailable(f"上游今天沒有產出（來源檔資料日為 {got}，不等於今天 {today}）。")
+        write_status("upstream_stale", False, got if m else None,
+                     f"來源檔資料日 {got} ≠ 今天 {today}")
         print(f"轉出：未取得（來源檔 {got}，今天 {today}）")
         return 0
 
@@ -87,10 +129,13 @@ def main() -> int:
 
     body = "\n".join(cleaned).rstrip()
     if "夜盤 05:00 收盤" not in body:
+        write_unavailable("轉出時找不到收盤價（上游檔格式可能改了）。")
+        write_status("mirror_error", False, str(today), "過濾後找不到「夜盤 05:00 收盤」")
         print("過濾後找不到收盤價，拒絕輸出殘缺檔", file=sys.stderr)
-        return 1
+        return 0
 
     DST.write_text(body + "\n", encoding="utf-8")
+    write_status("ok", True, str(today))
     print(body)
     return 0
 

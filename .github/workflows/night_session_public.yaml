@@ -64,6 +64,7 @@ jobs:
           echo "等了 20 分鐘來源檔仍非今日，照實轉出未取得"
 
       - name: Filter
+        if: always()
         run: python scripts/night_session_public.py
 
       - name: Summary
@@ -74,7 +75,7 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add out/night_session.md
+          git add out/night_session.md out/night_session_status.json
           if git diff --staged --quiet; then
             echo "無變更"
           else
