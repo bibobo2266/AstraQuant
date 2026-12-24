@@ -2,7 +2,7 @@ name: US radar (美股雷達七檔 Stooq)
 
 # 七檔 ETF 的美股前一交易日收盤，只用 Stooq，對鏈自我檢查。
 # 排程：cron-job.org 台北 07:30 觸發 workflow_dispatch（不設 GitHub schedule、不用 workflow_run）。
-# 不寄信、不需 secrets、不裝套件（只用標準函式庫）。
+# 不寄信、不裝套件（只用標準函式庫）。唯一 secret：STOOQ_APIKEY（2026 起 Stooq 強制要 apikey）。
 
 on:
   workflow_dispatch:
@@ -31,6 +31,8 @@ jobs:
           python-version: "3.11"
 
       - name: Fetch
+        env:
+          STOOQ_APIKEY: ${{ secrets.STOOQ_APIKEY }}
         run: python scripts/us_radar.py
 
       - name: Summary

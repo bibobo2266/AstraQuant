@@ -18,6 +18,7 @@
 import csv
 import datetime as dt
 import io
+import os
 import pathlib
 import sys
 import time
@@ -31,6 +32,8 @@ GROUPS = [
 ]
 TICKERS = [t for _, ts in GROUPS for t in ts]
 URL = "https://stooq.com/q/d/l/?s={}.us&i=d"
+# 2026 起 Stooq CSV 要 apikey（網站上過 CAPTCHA 取得），放 repo secret STOOQ_APIKEY
+APIKEY = os.environ.get("STOOQ_APIKEY", "").strip()
 OUT = pathlib.Path("out")
 HIST = OUT / "us_radar_history.csv"
 FIELDS = ["ticker", "asof_date", "close", "prev_close", "chg", "chg_pct", "volume", "chain_check"]
@@ -59,12 +62,18 @@ def fetch(ticker: str):
     for wait in (0, 5, 15):
         time.sleep(wait)
         try:
-            req = urllib.request.Request(URL.format(ticker.lower()),
+            url = URL.format(ticker.lower()) + (f"&apikey={APIKEY}" if APIKEY else "")
+            req = urllib.request.Request(url,
                                          headers={"User-Agent": "Mozilla/5.0"})
             with urllib.request.urlopen(req, timeout=20) as r:
                 text = r.read().decode("utf-8", "replace")
             rows = list(csv.DictReader(io.StringIO(text)))
             rows = [x for x in rows if x.get("Date") and x.get("Close")]
+            if "apikey" in text.lower() and len(rows) < 2:
+                return None, ("Stooq 要求 apikey（未設定 STOOQ_APIKEY）" if not APIKEY
+                              else "Stooq 不接受目前的 apikey")
+            if "exceeded the daily hits limit" in text.lower():
+                return None, "Stooq 當日次數已用完"
             if len(rows) < 2:
                 last_err = f"回傳不是行情（前 80 字：{text[:80]!r}）"
                 continue
