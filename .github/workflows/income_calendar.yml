@@ -1,0 +1,33 @@
+name: 收息行事曆（ICS 公開訂閱）
+# 每天更新 out/income_calendar.ics。只含 ETF 代號與日期，不含個人金額。
+# 排程只用 cron-job.org dispatch（Owner 規定），建議台北 07:20。
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: income-calendar
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        timeout-minutes: 5
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /income_calendar/
+            /out/income_calendar.*
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.11'}
+      - run: pip install -q requests pandas
+      - run: python income_calendar/gen.py
+      - run: |
+          git config user.name "income-calendar-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add --sparse -f out/income_calendar.ics out/income_calendar.json
+          git diff --cached --quiet || git commit -m "income calendar $(date +%F) [skip ci]"
+          git pull --rebase -q || true
+          git push
