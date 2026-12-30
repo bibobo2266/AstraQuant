@@ -26,5 +26,12 @@ for sid, _ in json.load(open(os.path.join(ROOT, "holdings.json"), encoding="utf-
     hit = next((k + 1 for k, p in enumerate(after) if p[1] >= before - 1e-9), None)
     out[sid] = {"ex": ex, "amt": amt, "prev": res[-2][2], "cut": cut, "before": before, "px": px[-1][1], "fill": hit}
     asof = min(asof or px[-1][0], px[-1][0])
-json.dump({"asof": asof, "etf": out}, open(os.path.join(ROOT, "..", "out", "income_status.json"), "w"), ensure_ascii=False)
+fx = None
+try:  # 匯率提醒：美元兌台幣 vs 過去 240 個交易日平均；抓不到就留空，不影響其他欄位
+    START = (dt.date.today() - dt.timedelta(days=500)).isoformat()
+    r = sorted((x["date"], (x["spot_buy"] + x["spot_sell"]) / 2) for x in g("TaiwanExchangeRate", "USD") if x["spot_buy"] > 0)
+    if len(r) >= 240: fx = {"d": r[-1][0], "px": round(r[-1][1], 2), "ma": round(sum(x[1] for x in r[-240:]) / 240, 2)}
+except Exception as e:  # noqa: BLE001
+    print("fx skipped", e)
+json.dump({"asof": asof, "etf": out, "fx": fx}, open(os.path.join(ROOT, "..", "out", "income_status.json"), "w"), ensure_ascii=False)
 print(asof, out)
