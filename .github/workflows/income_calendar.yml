@@ -21,7 +21,7 @@ jobs:
             /income_calendar/
             /out/income_calendar.*
       - uses: actions/setup-python@v5
-        with: {python-version: '3.11'}
+        with: {python-version: '3.12'}
       - run: pip install -q requests pandas
       - run: python income_calendar/gen.py
       - run: |
