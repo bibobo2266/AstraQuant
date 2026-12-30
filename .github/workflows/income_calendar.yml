@@ -20,14 +20,18 @@ jobs:
           sparse-checkout: |
             /income_calendar/
             /out/income_calendar.*
+            /out/income_status.json
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
       - run: pip install -q requests pandas
       - run: python income_calendar/gen.py
+      - run: python income_calendar/status.py
+        continue-on-error: true  # 狀態檔失敗不影響行事曆
       - run: |
           git config user.name "income-calendar-bot"
           git config user.email "actions@users.noreply.github.com"
           git add --sparse -f out/income_calendar.ics out/income_calendar.json
+          [ -f out/income_status.json ] && git add --sparse -f out/income_status.json
           git diff --cached --quiet || git commit -m "income calendar $(date +%F) [skip ci]"
           git pull --rebase -q || true
           git push
