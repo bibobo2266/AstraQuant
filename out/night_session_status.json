@@ -1,8 +1,8 @@
 {
-  "last_attempt_utc": "2026-12-30T23:50:42Z",
+  "last_attempt_utc": "2027-01-01T00:02:56Z",
   "last_success_utc": "2026-12-30T23:50:42Z",
-  "asof_date": "2026-12-31",
-  "stage": "ok",
-  "ok": true,
-  "error": ""
+  "asof_date": null,
+  "stage": "source_no_data",
+  "ok": false,
+  "error": "上游有跑，但上游判定夜盤資料未取得"
 }
